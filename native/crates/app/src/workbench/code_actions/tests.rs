@@ -285,6 +285,52 @@ fn the_marker_hover_asks_for_the_markers_quick_fixes(cx: &mut TestAppContext) {
     workbench.read_with(cx, |workbench, _| assert_eq!(workbench.action_widget_labels(), ["Quick Fix", "Fix"]));
 }
 
+/// markersView.ts `getMenuActions`: the Problems context menu lists the marker's quick fixes before its Copy items.
+#[gpui::test]
+fn the_problems_context_menu_lists_the_markers_quick_fixes_before_copy(cx: &mut TestAppContext) {
+    let (workbench, cx, receiver) = open("let x = y\n", cx);
+    answer(&receiver, json!([]), cx);
+    let path = test_dir().join("a.ts");
+    let uri = json!({ "scheme": "file", "path": path.to_string_lossy() });
+    let marker = json!({ "severity": 8, "message": "bad x", "startLineNumber": 1, "startColumn": 5, "endLineNumber": 1, "endColumn": 6 });
+    let marker = workbench.update_in(cx, |workbench, _, cx| {
+        workbench.change_many_markers("test", &json!([[uri, [marker]]]), cx);
+        workbench.diagnostics.service.read(crate::markers::ReadOptions::default()).remove(0)
+    });
+    workbench.update_in(cx, |workbench, _, cx| workbench.problems_marker_hovered(&marker, cx));
+    cx.executor().advance_clock(std::time::Duration::from_millis(300));
+    cx.run_until_parked();
+    let contexts = answer(&receiver, json!([edit_action("Fix", "f"), edit_action("Fix Two", "g")]), cx);
+    assert!(contexts.contains(&json!({ "only": "quickfix", "trigger": INVOKE })), "{contexts:?}");
+    workbench.update_in(cx, |workbench, window, cx| _ = workbench.execute_command("workbench.actions.view.problems", vec![], window, cx));
+    cx.run_until_parked();
+    cx.update(|window, cx| drop(window.draw(cx)));
+    let bounds = cx.debug_bounds("problems-marker-0").expect("the Problems marker row is drawn");
+    cx.simulate_mouse_down(bounds.center(), gpui::MouseButton::Right, gpui::Modifiers::none());
+    cx.simulate_mouse_up(bounds.center(), gpui::MouseButton::Right, gpui::Modifiers::none());
+    cx.run_until_parked();
+    let titles = |cx: &mut VisualTestContext| {
+        workbench.read_with(cx, |workbench, _| match &workbench.context_menu {
+            Some(menu) => menu.levels[0].actions.iter().map(|action| match action {
+                crate::menus::MenuAction::Command { title, .. } => title.clone(),
+                crate::menus::MenuAction::Submenu { title, .. } => title.clone(),
+                crate::menus::MenuAction::Separator => "---".into(),
+            }).collect::<Vec<_>>(),
+            None => Vec::new(),
+        })
+    };
+    assert_eq!(titles(cx), ["Fix", "Fix Two", "---", "Copy", "Copy Message"]);
+    workbench.update_in(cx, |workbench, window, cx| _ = workbench.execute_command("problems.quickFix.0", vec![], window, cx));
+    cx.run_until_parked();
+    for message in receiver.try_iter() {
+        if let Some(work) = message.files {
+            work.run(&mut files::disk::Disk);
+        }
+    }
+    cx.run_until_parked();
+    workbench.read_with(cx, |workbench, _| assert_eq!(workbench.editors.active().unwrap().document().lines[0], "flet x = y"));
+}
+
 /// markersTreeViewer.ts `getModel(waitForModel)`: a Problems row of a file without a model gets its fixes once the
 /// file opens.
 #[gpui::test]
