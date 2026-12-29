@@ -8899,7 +8899,7 @@
 			"workspaceOpenedMessage": "Kan ikke lagre arbeidsområdet «{0}»"
 		},
 		"rscode/workbench/problems": {
-			"quickFixStale": "Hurtigreparasjonen er ikke lenger tilgjengelig fordi diagnostikken har endret seg."
+			"quickFixStale": "Hurtigløsningen er ikke lenger tilgjengelig fordi diagnostikken har endret seg."
 		}
 	}
 }
