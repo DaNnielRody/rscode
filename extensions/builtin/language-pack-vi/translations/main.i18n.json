@@ -8899,6 +8899,9 @@
 			"saveWorkspaceMessage": "Bạn có muốn lưu cấu hình không gian làm việc thành tệp không?",
 			"workspaceOpenedDetail": "Không gian làm việc đã mở trong cửa sổ khác. Hãy đóng cửa sổ đó rồi thử lại.",
 			"workspaceOpenedMessage": "Không thể lưu không gian làm việc '{0}'"
+		},
+		"rscode/workbench/problems": {
+			"quickFixStale": "Bản sửa nhanh không còn khả dụng vì thông tin chẩn đoán đã thay đổi."
 		}
 	}
 }

@@ -8899,6 +8899,9 @@
 			"saveWorkspaceMessage": "Apakah Anda ingin menyimpan konfigurasi ruang kerja Anda sebagai berkas?",
 			"workspaceOpenedDetail": "Ruang kerja sudah terbuka di jendela lain. Silakan tutup jendela tersebut terlebih dahulu, lalu coba lagi.",
 			"workspaceOpenedMessage": "Tidak dapat menyimpan ruang kerja '{0}'"
+		},
+		"rscode/workbench/problems": {
+			"quickFixStale": "Perbaikan cepat tidak lagi tersedia karena diagnostik telah berubah."
 		}
 	}
 }
