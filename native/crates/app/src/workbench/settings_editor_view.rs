@@ -420,7 +420,7 @@ impl Workbench {
             }
         }
         self.keybindings_editor.maximized = false;
-        self.refresh_settings_model(true);
+        self.refresh_settings_model(true, false);
         if let Some(query) = query {
             self.set_settings_search(query, window, cx);
             self.flush_settings_search(cx);
@@ -487,18 +487,20 @@ impl Workbench {
     }
 
     /// `onConfigUpdate`: the groups of the target, the tree, and each setting's state in the target.
-    /// `invalidate_index` marks the TF-IDF index stale on a target or editor-open change; configuration value edits
-    /// keep it, and the provider's model fingerprint rebuilds it when the settings corpus changes.
-    fn refresh_settings_model(&mut self, invalidate_index: bool) {
+    /// `invalidate_index` marks the TF-IDF index stale on a target or editor-open change; after a configuration change
+    /// `sync_index` compares the corpus once, while a query-only refresh skips both and keeps the index untouched.
+    fn refresh_settings_model(&mut self, invalidate_index: bool, sync_index: bool) {
         let settings = self.settings.lock().unwrap();
         let editor = &mut self.settings_editor;
-        if invalidate_index {
-            editor.tf_idf.invalidate();
-        }
         editor.groups = registered_groups(&settings.registry, editor.target);
         let groups = &editor.groups;
         let show_advanced = settings.get_value(Some("workbench.settings.alwaysShowAdvancedSettings"), &Default::default()) == Some(json!(true));
         editor.model = Model::new(groups, show_advanced, |id| groups.iter().find(|group| group.extension_id.as_deref() == Some(id)).map_or_else(|| id.to_string(), |group| group.title.clone()));
+        if invalidate_index {
+            editor.tf_idf.invalidate();
+        } else if sync_index {
+            editor.tf_idf.sync(&editor.groups);
+        }
         let folder = editor.folder.as_deref();
         let language = parse_query(&editor.search.value).language_filter;
         editor.inspections = editor.model.settings.iter().map(|setting| inspect_setting(&settings.configuration, &setting.key, editor.target, folder, language.as_deref())).collect();
@@ -516,7 +518,7 @@ impl Workbench {
             self.settings_editor.target = Target::UserLocal;
             target_changed = true;
         }
-        self.refresh_settings_model(target_changed);
+        self.refresh_settings_model(target_changed, !target_changed);
         self.render_settings(cx);
     }
 
@@ -535,7 +537,7 @@ impl Workbench {
         let filters = Filters { parsed: &parsed, raw_query: &raw_query, target: editor.target, inspections: &editor.inspections, always_show_advanced };
         let inspections = &editor.inspections;
         let value_of = |key: &str| editor.model.index_of(key).map(|index| inspections[index].value.clone());
-        editor.results = model::search(&editor.model, &editor.groups, &filters, value_of, |language| languages.is_registered(language), &mut editor.tf_idf, natural_language_search);
+        editor.results = model::search_prepared(&editor.model, &editor.groups, &filters, value_of, |language| languages.is_registered(language), &mut editor.tf_idf, natural_language_search);
         editor.toc = model::toc_rows(&editor.model, editor.results.as_deref(), editor.target, &editor.expanded);
         editor.rows = tree_rows(&editor.model, editor.results.as_deref(), editor.category.as_deref(), editor.target);
         // SettingsEditor2: a target can filter out the entire selected group,
@@ -617,7 +619,7 @@ impl Workbench {
             self.save_settings_search_history();
         }
         // The tree elements are inspected with the query's `@lang:` filter (`createSettingsTreeSettingElement`).
-        self.refresh_settings_model(false);
+        self.refresh_settings_model(false, false);
         self.render_settings(cx);
         self.settings_editor.tree.scroll_to(gpui::ListOffset::default());
     }
@@ -774,7 +776,7 @@ impl Workbench {
         editor.target = target;
         editor.folder = folder;
         editor.value = None;
-        self.refresh_settings_model(true);
+        self.refresh_settings_model(true, false);
         self.render_settings(cx);
     }
 

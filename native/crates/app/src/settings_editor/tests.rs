@@ -370,6 +370,28 @@ fn tfidf_search_builds_its_index_once_per_settings_model() {
 }
 
 #[test]
+fn tfidf_search_prepared_reuses_index_until_synced_model_changes() {
+    let animals_groups = nl_groups(&[("zebra.stripes", "Paint the zebra stripes"), ("giraffe.neck", "Stretch the giraffe neck")]);
+    let animals = Model::new(&animals_groups, true, str::to_owned);
+    let zebras_groups = nl_groups(&[("zebra.mane", "Comb the zebra mane")]);
+    let zebras = Model::new(&zebras_groups, true, str::to_owned);
+    let mut provider = TfIdfSearchProvider::new();
+    provider.sync(&animals_groups);
+    let found: Vec<String> = provider.search_indexed("zebra", &animals, &animals_groups).into_iter().map(|pick| animals.settings[pick.index].key.clone()).collect();
+    assert_eq!(found, ["zebra.stripes"]);
+    let found: Vec<String> = provider.search_indexed("giraffe", &animals, &animals_groups).into_iter().map(|pick| animals.settings[pick.index].key.clone()).collect();
+    assert_eq!(found, ["giraffe.neck"]);
+    assert_eq!(provider.index_builds(), 1);
+    provider.sync(&animals_groups);
+    let _ = provider.search_indexed("zebra", &animals, &animals_groups);
+    assert_eq!(provider.index_builds(), 1, "a query-only search and a same-corpus sync keep the index");
+    provider.sync(&zebras_groups);
+    let found: Vec<String> = provider.search_indexed("zebra", &zebras, &zebras_groups).into_iter().map(|pick| zebras.settings[pick.index].key.clone()).collect();
+    assert_eq!(found, ["zebra.mane"]);
+    assert_eq!(provider.index_builds(), 2);
+}
+
+#[test]
 fn natural_language_search_returns_description_matches_up_to_limit_and_ratio() {
     let mut provider = TfIdfSearchProvider::new();
     let single_groups = nl_groups(&[("nl.plain", "Unique pineapple")]);

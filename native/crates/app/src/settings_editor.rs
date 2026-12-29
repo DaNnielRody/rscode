@@ -848,14 +848,14 @@ pub fn find_matches(search: &str, setting: &Setting, value: Option<&Value>) -> (
 
 /// `_keyToLabel`.
 fn key_to_label(key: &str) -> String {
-    let separators = regex::Regex::new(r"[-._]").expect("valid");
-    let label = separators.replace_all(key, " ");
-    let camel = regex::Regex::new(r"([a-z]+)([A-Z])").expect("valid");
-    let label = camel.replace_all(&label, "$1 $2");
-    let letters_digits = regex::Regex::new(r"([A-Za-z]+)(\d+)").expect("valid");
-    let label = letters_digits.replace_all(&label, "$1 $2");
-    let digits_letters = regex::Regex::new(r"(\d+)([A-Za-z]+)").expect("valid");
-    digits_letters.replace_all(&label, "$1 $2").to_lowercase()
+    static SEPARATORS: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(r"[-._]").expect("valid"));
+    static CAMEL: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(r"([a-z]+)([A-Z])").expect("valid"));
+    static LETTERS_DIGITS: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(r"([A-Za-z]+)(\d+)").expect("valid"));
+    static DIGITS_LETTERS: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(r"(\d+)([A-Za-z]+)").expect("valid"));
+    let label = SEPARATORS.replace_all(key, " ");
+    let label = CAMEL.replace_all(&label, "$1 $2");
+    let label = LETTERS_DIGITS.replace_all(&label, "$1 $2");
+    DIGITS_LETTERS.replace_all(&label, "$1 $2").to_lowercase()
 }
 
 /// `_toAlphaNumeric`.
@@ -949,6 +949,14 @@ impl TfIdfSearchProvider {
         self.fingerprint = None;
     }
 
+    /// Compares the groups with the indexed model once per settings configuration change; callers on the query path
+    /// use `search_indexed` after this sync or `invalidate`, so typing never hashes the whole corpus.
+    pub fn sync(&mut self, groups: &[SettingsGroup]) {
+        if self.fingerprint != Some(Self::model_fingerprint(groups)) {
+            self.fingerprint = None;
+        }
+    }
+
     #[cfg(test)]
     pub(crate) fn index_builds(&self) -> usize {
         self.index_builds
@@ -989,7 +997,30 @@ impl TfIdfSearchProvider {
         hasher.finish()
     }
 
-    /// Searches with TF-IDF, rebuilding the index only when the settings model changed.
+    fn rebuild_index(&mut self, groups: &[SettingsGroup], fingerprint: u64) {
+        let (documents, settings_record) = Self::build_documents(groups);
+        self.calculator = TfIdfCalculator::default();
+        self.calculator.update_documents(documents);
+        self.settings_record = settings_record;
+        self.fingerprint = Some(fingerprint);
+        self.index_builds += 1;
+    }
+
+    /// `search` with the index already synced by the view (`sync`/`invalidate`): no fingerprint pass per query.
+    pub fn search_indexed(&mut self, filter: &str, _model: &Model, groups: &[SettingsGroup]) -> Vec<SettingMatch> {
+        let filter = clean_filter(filter);
+        if filter.is_empty() {
+            return Vec::new();
+        }
+        if self.fingerprint.is_none() {
+            let fingerprint = Self::model_fingerprint(groups);
+            self.rebuild_index(groups, fingerprint);
+        }
+        self.rank(&filter)
+    }
+
+    /// Searches with TF-IDF, rebuilding the index only when the settings model changed. Standalone callers compare
+    /// the model fingerprint; the Settings editor uses `sync` + `search_indexed` on its query path.
     pub fn search(&mut self, filter: &str, _model: &Model, groups: &[SettingsGroup]) -> Vec<SettingMatch> {
         let filter = clean_filter(filter);
         if filter.is_empty() {
@@ -997,14 +1028,13 @@ impl TfIdfSearchProvider {
         }
         let fingerprint = Self::model_fingerprint(groups);
         if self.fingerprint != Some(fingerprint) {
-            let (documents, settings_record) = Self::build_documents(groups);
-            self.calculator = TfIdfCalculator::default();
-            self.calculator.update_documents(documents);
-            self.settings_record = settings_record;
-            self.fingerprint = Some(fingerprint);
-            self.index_builds += 1;
+            self.rebuild_index(groups, fingerprint);
         }
-        let mut scores = self.calculator.calculate_scores(&filter);
+        self.rank(&filter)
+    }
+
+    fn rank(&self, filter: &str) -> Vec<SettingMatch> {
+        let mut scores = self.calculator.calculate_scores(filter);
         if scores.is_empty() {
             // Upstream reads tfIdfRankings[0].score; with no scores it rejects every match.
             return Vec::new();
@@ -1284,6 +1314,33 @@ pub fn search(
     provider: &mut TfIdfSearchProvider,
     natural_language_search: bool,
 ) -> Option<Vec<usize>> {
+    search_with_provider_check(model, groups, filters, value_of, is_language, provider, natural_language_search, true)
+}
+
+/// `search` for a provider whose model was synced by the view (`TfIdfSearchProvider::sync`/`invalidate`), so the
+/// query path does not hash the whole corpus on every search.
+pub fn search_prepared(
+    model: &Model,
+    groups: &[SettingsGroup],
+    filters: &Filters,
+    value_of: impl Fn(&str) -> Option<Value>,
+    is_language: impl Fn(&str) -> bool,
+    provider: &mut TfIdfSearchProvider,
+    natural_language_search: bool,
+) -> Option<Vec<usize>> {
+    search_with_provider_check(model, groups, filters, value_of, is_language, provider, natural_language_search, false)
+}
+
+fn search_with_provider_check(
+    model: &Model,
+    groups: &[SettingsGroup],
+    filters: &Filters,
+    value_of: impl Fn(&str) -> Option<Value>,
+    is_language: impl Fn(&str) -> bool,
+    provider: &mut TfIdfSearchProvider,
+    natural_language_search: bool,
+    check_provider_model: bool,
+) -> Option<Vec<usize>> {
     let parsed = filters.parsed;
     let has_query = !parsed.query.is_empty() && parsed.query != "@";
     if !has_query && !parsed.has_filters() {
@@ -1295,7 +1352,7 @@ pub fn search(
     let mut matches = if has_query {
         let (mut matches, exact) = local_search(&parsed.query, model, groups, value_of).unwrap_or_default();
         if !exact && natural_language_search {
-            let remote = provider.search(&parsed.query, model, groups);
+            let remote = if check_provider_model { provider.search(&parsed.query, model, groups) } else { provider.search_indexed(&parsed.query, model, groups) };
             if !remote.is_empty() {
                 let local_keys: HashSet<&str> = matches.iter().map(|found| model.settings[found.index].key.as_str()).collect();
                 matches.extend(remote.into_iter().filter(|found| !local_keys.contains(model.settings[found.index].key.as_str())));
