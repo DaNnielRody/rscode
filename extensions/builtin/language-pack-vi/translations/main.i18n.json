@@ -145,6 +145,9 @@
 			"urlPrompt": "Nhập URL của cửa hàng hoặc URL của tệp index.json đã ký",
 			"urlTaken": "Cửa hàng '{0}' có URL này."
 		},
+		"rscode/workbench/problems": {
+			"quickFixStale": "Sửa nhanh không còn khả dụng vì chẩn đoán đã thay đổi."
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "Nhập từ VS Code (Stable hoặc Insiders), Cursor hoặc VSCodium...",
 			"copyFailed": "{0} Sao chép từ {1} không thành công: {2}",
@@ -8899,9 +8902,6 @@
 			"saveWorkspaceMessage": "Bạn có muốn lưu cấu hình không gian làm việc thành tệp không?",
 			"workspaceOpenedDetail": "Không gian làm việc đã mở trong cửa sổ khác. Hãy đóng cửa sổ đó rồi thử lại.",
 			"workspaceOpenedMessage": "Không thể lưu không gian làm việc '{0}'"
-		},
-		"rscode/workbench/problems": {
-			"quickFixStale": "Bản sửa nhanh không còn khả dụng vì thông tin chẩn đoán đã thay đổi."
 		}
 	}
 }

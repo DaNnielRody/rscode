@@ -138,6 +138,9 @@
 			"urlPrompt": "Zadejte adresu URL obchodu nebo adresu URL podepsaného souboru index.json",
 			"urlTaken": "Tuto adresu URL má obchod {0}."
 		},
+		"rscode/workbench/problems": {
+			"quickFixStale": "Rychlá oprava už není k dispozici, protože se změnila diagnostika."
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "Importovat z VS Code (Stable nebo Insiders), Cursor nebo VSCodium...",
 			"copyFailed": "{0} Kopírování z {1} selhalo: {2}",
@@ -306,9 +309,6 @@
 		},
 		"vs/workbench/services/preferences/browser/preferencesService": {
 			"switchToNamedLayoutFirst": "Pokud chcete změnit nastavení rozložení, nejdříve přepněte na pojmenované rozložení."
-		},
-		"rscode/workbench/problems": {
-			"quickFixStale": "Rychlá oprava už není dostupná, protože se změnily diagnostické informace."
 		}
 	},
 	"de": {
@@ -449,6 +449,9 @@
 			"unsignedDetail": "Dieser Store signiert seine Erweiterungen nicht: Sie werden ohne Signaturprüfung installiert, sodass ein unterwegs oder im Store verändertes Paket unbemerkt installiert wird.",
 			"urlPrompt": "Geben Sie die URL des Stores oder die URL einer signierten index.json ein",
 			"urlTaken": "Der Store „{0}“ hat diese URL."
+		},
+		"rscode/workbench/problems": {
+			"quickFixStale": "Die schnelle Korrektur ist nicht mehr verfügbar, da sich die Diagnose geändert hat."
 		},
 		"rscode/workbench/settingsImport": {
 			"command": "Aus VS Code (Stable oder Insiders), Cursor oder VSCodium importieren...",
@@ -618,9 +621,6 @@
 		},
 		"vs/workbench/services/preferences/browser/preferencesService": {
 			"switchToNamedLayoutFirst": "Wechseln Sie zuerst zu einem benannten Layout, um Layouteinstellungen zu ändern."
-		},
-		"rscode/workbench/problems": {
-			"quickFixStale": "Die schnelle Korrektur ist nicht mehr verfügbar, weil sich die Diagnoseinformationen geändert haben."
 		}
 	},
 	"es": {
@@ -761,6 +761,9 @@
 			"unsignedDetail": "Esta tienda no firma sus extensiones: se instalan sin comprobar la firma, por lo que un paquete modificado por el camino o en la tienda se instala sin que se note.",
 			"urlPrompt": "Escriba la URL de la tienda o la URL de un index.json firmado",
 			"urlTaken": "La tienda \"{0}\" tiene esta URL."
+		},
+		"rscode/workbench/problems": {
+			"quickFixStale": "La corrección rápida ya no está disponible porque los diagnósticos han cambiado."
 		},
 		"rscode/workbench/settingsImport": {
 			"command": "Importar desde VS Code (Stable o Insiders), Cursor o VSCodium...",
@@ -930,9 +933,6 @@
 		},
 		"vs/workbench/services/preferences/browser/preferencesService": {
 			"switchToNamedLayoutFirst": "Cambie primero a un diseño con nombre para modificar la configuración del diseño."
-		},
-		"rscode/workbench/problems": {
-			"quickFixStale": "La corrección rápida ya no está disponible porque los diagnósticos han cambiado."
 		}
 	},
 	"fr": {
@@ -1073,6 +1073,9 @@
 			"unsignedDetail": "Ce magasin ne signe pas ses extensions : elles s’installent sans vérification de signature, donc un paquet modifié en chemin ou dans le magasin s’installe sans que rien ne le signale.",
 			"urlPrompt": "Entrez l’URL du magasin ou l’URL d’un index.json signé",
 			"urlTaken": "Le magasin « {0} » a cette URL."
+		},
+		"rscode/workbench/problems": {
+			"quickFixStale": "La correction rapide n’est plus disponible, car les diagnostics ont changé."
 		},
 		"rscode/workbench/settingsImport": {
 			"command": "Importer depuis VS Code (Stable ou Insiders), Cursor ou VSCodium...",
@@ -1242,9 +1245,6 @@
 		},
 		"vs/workbench/services/preferences/browser/preferencesService": {
 			"switchToNamedLayoutFirst": "Basculez d’abord vers une disposition nommée pour modifier les paramètres de disposition."
-		},
-		"rscode/workbench/problems": {
-			"quickFixStale": "Le correctif rapide n’est plus disponible, car les diagnostics ont changé."
 		}
 	},
 	"it": {
@@ -1385,6 +1385,9 @@
 			"unsignedDetail": "Questo store non firma le proprie estensioni: vengono installate senza controllo della firma, quindi un pacchetto modificato durante il trasferimento o nello store viene installato senza che si noti.",
 			"urlPrompt": "Immettere l'URL dello store o l'URL di un file index.json firmato",
 			"urlTaken": "Lo store '{0}' ha questo URL."
+		},
+		"rscode/workbench/problems": {
+			"quickFixStale": "La correzione rapida non è più disponibile perché la diagnostica è cambiata."
 		},
 		"rscode/workbench/settingsImport": {
 			"command": "Importa da VS Code (Stable o Insiders), Cursor o VSCodium...",
@@ -1554,9 +1557,6 @@
 		},
 		"vs/workbench/services/preferences/browser/preferencesService": {
 			"switchToNamedLayoutFirst": "Passare prima a un layout denominato per modificare le impostazioni del layout."
-		},
-		"rscode/workbench/problems": {
-			"quickFixStale": "La correzione rapida non è più disponibile perché la diagnostica è cambiata."
 		}
 	},
 	"ja": {
@@ -1697,6 +1697,9 @@
 			"unsignedDetail": "このストアは拡張機能に署名していません。署名を確認せずにインストールされるため、転送中またはストア上で変更されたパッケージが気付かれないままインストールされます。",
 			"urlPrompt": "ストアの URL、または署名済み index.json の URL を入力",
 			"urlTaken": "ストア '{0}' がこの URL を使用しています。"
+		},
+		"rscode/workbench/problems": {
+			"quickFixStale": "診断が変更されたため、クイック フィックスは使用できなくなりました。"
 		},
 		"rscode/workbench/settingsImport": {
 			"command": "VS Code (Stable または Insiders)、Cursor、または VSCodium からインポート...",
@@ -1866,9 +1869,6 @@
 		},
 		"vs/workbench/services/preferences/browser/preferencesService": {
 			"switchToNamedLayoutFirst": "レイアウトの設定を変更するには、まず名前付きレイアウトに切り替えてください。"
-		},
-		"rscode/workbench/problems": {
-			"quickFixStale": "診断情報が変更されたため、クイック フィックスは使用できなくなりました。"
 		}
 	},
 	"ko": {
@@ -2009,6 +2009,9 @@
 			"unsignedDetail": "이 스토어는 확장에 서명하지 않습니다. 확장이 서명 확인 없이 설치되므로 전송 중이거나 스토어에서 변경된 패키지가 알아차리지 못한 채 설치될 수 있습니다.",
 			"urlPrompt": "스토어 URL 또는 서명된 index.json의 URL 입력",
 			"urlTaken": "'{0}' 스토어가 이 URL을 사용합니다."
+		},
+		"rscode/workbench/problems": {
+			"quickFixStale": "진단이 변경되어 빠른 수정을 더 이상 사용할 수 없습니다."
 		},
 		"rscode/workbench/settingsImport": {
 			"command": "VS Code(Stable 또는 Insiders), Cursor 또는 VSCodium에서 가져오기...",
@@ -2178,9 +2181,6 @@
 		},
 		"vs/workbench/services/preferences/browser/preferencesService": {
 			"switchToNamedLayoutFirst": "레이아웃 설정을 변경하려면 먼저 명명된 레이아웃으로 전환하세요."
-		},
-		"rscode/workbench/problems": {
-			"quickFixStale": "진단이 변경되어 빠른 수정을 더 이상 사용할 수 없습니다."
 		}
 	},
 	"pl": {
@@ -2321,6 +2321,9 @@
 			"unsignedDetail": "Ten magazyn nie podpisuje swoich rozszerzeń: są instalowane bez sprawdzania podpisu, więc pakiet zmieniony po drodze lub w magazynie zainstaluje się niezauważenie.",
 			"urlPrompt": "Wprowadź adres URL magazynu lub adres URL podpisanego pliku index.json",
 			"urlTaken": "Ten adres URL ma magazyn „{0}”."
+		},
+		"rscode/workbench/problems": {
+			"quickFixStale": "Szybka poprawka nie jest już dostępna, ponieważ zmieniły się dane diagnostyczne."
 		},
 		"rscode/workbench/settingsImport": {
 			"command": "Importuj z VS Code (wersji stabilnej lub Insiders), Cursor lub VSCodium...",
@@ -2490,9 +2493,6 @@
 		},
 		"vs/workbench/services/preferences/browser/preferencesService": {
 			"switchToNamedLayoutFirst": "Najpierw przełącz na nazwany układ, aby zmienić ustawienia układu."
-		},
-		"rscode/workbench/problems": {
-			"quickFixStale": "Szybka poprawka nie jest już dostępna, ponieważ zmieniły się dane diagnostyczne."
 		}
 	},
 	"pt-br": {
@@ -2633,6 +2633,9 @@
 			"unsignedDetail": "Esta loja não assina suas extensões: elas são instaladas sem verificação de assinatura, portanto um pacote alterado no caminho ou na loja é instalado sem ser percebido.",
 			"urlPrompt": "Insira a URL da loja ou a URL de um index.json assinado",
 			"urlTaken": "A loja '{0}' tem esta URL."
+		},
+		"rscode/workbench/problems": {
+			"quickFixStale": "A correção rápida não está mais disponível porque os diagnósticos mudaram."
 		},
 		"rscode/workbench/settingsImport": {
 			"command": "Importar do VS Code (Stable ou Insiders), Cursor ou VSCodium...",
@@ -2802,9 +2805,6 @@
 		},
 		"vs/workbench/services/preferences/browser/preferencesService": {
 			"switchToNamedLayoutFirst": "Alterne primeiro para um layout nomeado para alterar as configurações de layout."
-		},
-		"rscode/workbench/problems": {
-			"quickFixStale": "A correção rápida não está mais disponível porque os diagnósticos foram alterados."
 		}
 	},
 	"ru": {
@@ -2945,6 +2945,9 @@
 			"unsignedDetail": "Этот магазин не подписывает свои расширения: они устанавливаются без проверки подписи, поэтому пакет, измененный в пути или в магазине, установится незаметно.",
 			"urlPrompt": "Введите URL-адрес магазина или URL-адрес подписанного файла index.json",
 			"urlTaken": "Этот URL-адрес у магазина \"{0}\"."
+		},
+		"rscode/workbench/problems": {
+			"quickFixStale": "Быстрое исправление больше недоступно, поскольку диагностические данные изменились."
 		},
 		"rscode/workbench/settingsImport": {
 			"command": "Импортировать из VS Code (Stable или Insiders), Cursor или VSCodium...",
@@ -3114,9 +3117,6 @@
 		},
 		"vs/workbench/services/preferences/browser/preferencesService": {
 			"switchToNamedLayoutFirst": "Чтобы изменить параметры макета, сначала переключитесь на именованный макет."
-		},
-		"rscode/workbench/problems": {
-			"quickFixStale": "Быстрое исправление больше недоступно, так как диагностика изменилась."
 		}
 	},
 	"tr": {
@@ -3257,6 +3257,9 @@
 			"unsignedDetail": "Bu mağaza uzantılarını imzalamıyor: uzantılar imza denetimi olmadan yüklenir, bu nedenle yolda veya mağazada değiştirilmiş bir paket fark edilmeden yüklenir.",
 			"urlPrompt": "Mağaza URL'sini veya imzalı bir index.json URL'sini girin",
 			"urlTaken": "'{0}' mağazası bu URL'ye sahip."
+		},
+		"rscode/workbench/problems": {
+			"quickFixStale": "Tanılama değiştiği için hızlı düzeltme artık kullanılamıyor."
 		},
 		"rscode/workbench/settingsImport": {
 			"command": "VS Code (Stable veya Insiders), Cursor veya VSCodium'dan İçeri Aktar...",
@@ -3426,9 +3429,6 @@
 		},
 		"vs/workbench/services/preferences/browser/preferencesService": {
 			"switchToNamedLayoutFirst": "Düzen ayarlarını değiştirmek için önce adlandırılmış bir düzene geçin."
-		},
-		"rscode/workbench/problems": {
-			"quickFixStale": "Tanılama bilgileri değiştiği için hızlı düzeltme artık kullanılamıyor."
 		}
 	},
 	"zh-cn": {
@@ -3569,6 +3569,9 @@
 			"unsignedDetail": "此商店不对其扩展签名: 扩展在不检查签名的情况下安装，因此在传输途中或商店中被更改的包会在不被察觉的情况下安装。",
 			"urlPrompt": "输入商店 URL 或已签名 index.json 的 URL",
 			"urlTaken": "商店“{0}”使用此 URL。"
+		},
+		"rscode/workbench/problems": {
+			"quickFixStale": "由于诊断已更改，快速修复不再可用。"
 		},
 		"rscode/workbench/settingsImport": {
 			"command": "从 VS Code (Stable 或 Insiders)、Cursor 或 VSCodium 导入...",
@@ -3738,9 +3741,6 @@
 		},
 		"vs/workbench/services/preferences/browser/preferencesService": {
 			"switchToNamedLayoutFirst": "请先切换到命名布局，再更改布局设置。"
-		},
-		"rscode/workbench/problems": {
-			"quickFixStale": "由于诊断信息已更改，快速修复不再可用。"
 		}
 	},
 	"zh-tw": {
@@ -3881,6 +3881,9 @@
 			"unsignedDetail": "此市集不會簽署其延伸模組: 延伸模組會在未檢查簽章的情況下安裝，因此在傳輸途中或市集上遭變更的套件會在未察覺的情況下安裝。",
 			"urlPrompt": "輸入市集 URL 或已簽署 index.json 的 URL",
 			"urlTaken": "市集 '{0}' 使用此 URL。"
+		},
+		"rscode/workbench/problems": {
+			"quickFixStale": "由於診斷已變更，快速修正已無法使用。"
 		},
 		"rscode/workbench/settingsImport": {
 			"command": "從 VS Code (Stable 或 Insiders)、Cursor 或 VSCodium 匯入...",
@@ -4050,9 +4053,6 @@
 		},
 		"vs/workbench/services/preferences/browser/preferencesService": {
 			"switchToNamedLayoutFirst": "請先切換至具名版面配置，再變更版面配置設定。"
-		},
-		"rscode/workbench/problems": {
-			"quickFixStale": "由於診斷資訊已變更，快速修正不再可用。"
 		}
 	}
 }
