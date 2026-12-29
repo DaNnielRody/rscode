@@ -141,11 +141,15 @@ impl Workbench {
         self.show_context_menu_actions(actions, &context, anchor, Vec::new(), window, cx);
     }
 
-    /// `toActions`' run: open the file at the marker, then apply the fix.
+    /// `toActions`' run: open the file at the marker, then apply the fix. The diagnostics may have changed since the
+    /// menu opened, dropping the cached set; selecting then tells the user the fix is no longer available.
     fn run_problems_quick_fix(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
         let Some(marker) = self.problems_quick_fixes.menu.clone() else { return };
-        let Some(set) = self.problems_quick_fix_set(&marker) else { return };
-        let Some(item) = set.valid.get(index).cloned() else { return };
+        let Some((set, item)) = self.problems_quick_fix_set(&marker).and_then(|set| set.valid.get(index).cloned().map(|item| (set, item))) else {
+            self.notify_warning(crate::nls::localize_key(Some("rscode/workbench/problems#quickFixStale"), "The quick fix is no longer available because the diagnostics changed.").into_owned());
+            cx.notify();
+            return;
+        };
         let target = json!({ "resource": crate::debug::uri_from_string(&marker.resource), "startLineNumber": marker.start_line, "startColumn": marker.start_column });
         self.open_marker_related(&target, window, cx);
         self.apply_code_action(item, set, false, false, window.window_handle(), cx).detach();

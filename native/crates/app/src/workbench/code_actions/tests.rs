@@ -340,6 +340,45 @@ fn the_problems_context_menu_lists_the_markers_quick_fixes_before_copy(cx: &mut 
     workbench.read_with(cx, |workbench, _| assert_eq!(workbench.editors.active().unwrap().document().lines[0], "gflet x = y"));
 }
 
+/// A diagnostics update drops the marker's cached quick fixes; selecting its command then warns that the fix is stale
+/// instead of silently doing nothing.
+#[gpui::test]
+fn a_stale_problems_quick_fix_warns_instead_of_doing_nothing(cx: &mut TestAppContext) {
+    let (workbench, cx, receiver) = open("let x = y\n", cx);
+    answer(&receiver, json!([]), cx);
+    let path = test_dir().join("a.ts");
+    let change_marker = |cx: &mut VisualTestContext| {
+        workbench.update_in(cx, |workbench, _, cx| {
+            let uri = json!({ "scheme": "file", "path": path.to_string_lossy() });
+            let marker = json!({ "severity": 8, "message": "bad x", "startLineNumber": 1, "startColumn": 5, "endLineNumber": 1, "endColumn": 6 });
+            workbench.change_many_markers("test", &json!([[uri, [marker]]]), cx);
+            workbench.diagnostics.service.read(crate::markers::ReadOptions::default()).remove(0)
+        })
+    };
+    let marker = change_marker(cx);
+    workbench.update_in(cx, |workbench, _, cx| workbench.problems_marker_hovered(&marker, cx));
+    cx.executor().advance_clock(std::time::Duration::from_millis(300));
+    cx.run_until_parked();
+    let contexts = answer(&receiver, json!([edit_action("Fix", "f")]), cx);
+    assert!(contexts.contains(&json!({ "only": "quickfix", "trigger": INVOKE })), "{contexts:?}");
+    workbench.update_in(cx, |workbench, window, cx| _ = workbench.execute_command("workbench.actions.view.problems", vec![], window, cx));
+    cx.run_until_parked();
+    cx.update(|window, cx| drop(window.draw(cx)));
+    let bounds = cx.debug_bounds("problems-marker-0").expect("the Problems marker row is drawn");
+    cx.simulate_mouse_down(bounds.center(), gpui::MouseButton::Right, gpui::Modifiers::none());
+    cx.simulate_mouse_up(bounds.center(), gpui::MouseButton::Right, gpui::Modifiers::none());
+    cx.run_until_parked();
+    change_marker(cx);
+    cx.run_until_parked();
+    workbench.update_in(cx, |workbench, window, cx| _ = workbench.execute_command("problems.quickFix.0", vec![], window, cx));
+    cx.run_until_parked();
+    workbench.read_with(cx, |workbench, _| {
+        assert_eq!(workbench.editors.active().unwrap().document().lines[0], "let x = y", "the stale fix applies nothing");
+        let messages: Vec<&str> = workbench.notifications.model.items.iter().map(|item| item.message.raw.as_str()).collect();
+        assert_eq!(messages, ["The quick fix is no longer available because the diagnostics changed."]);
+    });
+}
+
 /// markersTreeViewer.ts `getModel(waitForModel)`: a Problems row of a file without a model gets its fixes once the
 /// file opens.
 #[gpui::test]
