@@ -83,13 +83,13 @@ fn indent_levels_and_keybindings_of_kinds() {
 }
 
 /// The test's own folder: tests run in parallel threads named after them, and share no files.
-fn test_dir() -> PathBuf {
+pub(in crate::workbench) fn test_dir() -> PathBuf {
     let test = std::thread::current().name().unwrap_or("main").replace("::", "-");
     std::env::temp_dir().join(format!("code-gpui-code-actions-{}-{test}", std::process::id()))
 }
 
 /// A folder with `a.ts` holding `text`, open with the cursor at its start, with one code action provider.
-fn open<'a>(text: &str, cx: &'a mut TestAppContext) -> (gpui::Entity<Workbench>, &'a mut VisualTestContext, Receiver<HostMessage>) {
+pub(in crate::workbench) fn open<'a>(text: &str, cx: &'a mut TestAppContext) -> (gpui::Entity<Workbench>, &'a mut VisualTestContext, Receiver<HostMessage>) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
     let themes = scan_extension(&app_root.join("extensions/theme-defaults"), true).unwrap();
     let theme = load_theme(&[themes], "Dark Modern").unwrap();
@@ -112,7 +112,7 @@ fn open<'a>(text: &str, cx: &'a mut TestAppContext) -> (gpui::Entity<Workbench>,
 }
 
 /// Answers the code action requests sent since the last answer; returns their contexts.
-fn answer(receiver: &Receiver<HostMessage>, actions: Value, cx: &mut VisualTestContext) -> Vec<Value> {
+pub(in crate::workbench) fn answer(receiver: &Receiver<HostMessage>, actions: Value, cx: &mut VisualTestContext) -> Vec<Value> {
     let mut contexts = Vec::new();
     for message in receiver.try_iter().filter(|message| message.method == "$provideCodeActions") {
         contexts.push(message.args[3].clone());
@@ -122,7 +122,7 @@ fn answer(receiver: &Receiver<HostMessage>, actions: Value, cx: &mut VisualTestC
     contexts
 }
 
-fn edit_action(title: &str, text: &str) -> Value {
+pub(in crate::workbench) fn edit_action(title: &str, text: &str) -> Value {
     let path = test_dir().join("a.ts");
     let resource = json!({ "scheme": "file", "path": path.to_string_lossy() });
     json!({ "title": title, "kind": "quickfix", "edit": { "edits": [{ "resource": resource, "textEdit": { "range": { "startLineNumber": 1, "startColumn": 1, "endLineNumber": 1, "endColumn": 1 }, "text": text } }] } })
@@ -283,100 +283,6 @@ fn the_marker_hover_asks_for_the_markers_quick_fixes(cx: &mut TestAppContext) {
     cx.executor().advance_clock(std::time::Duration::from_secs(1));
     cx.simulate_click(target, gpui::Modifiers::none());
     workbench.read_with(cx, |workbench, _| assert_eq!(workbench.action_widget_labels(), ["Quick Fix", "Fix"]));
-}
-
-/// markersView.ts `getMenuActions`: the Problems context menu lists the marker's quick fixes before its Copy items.
-#[gpui::test]
-fn the_problems_context_menu_lists_the_markers_quick_fixes_before_copy(cx: &mut TestAppContext) {
-    let (workbench, cx, receiver) = open("let x = y\n", cx);
-    answer(&receiver, json!([]), cx);
-    let path = test_dir().join("a.ts");
-    let uri = json!({ "scheme": "file", "path": path.to_string_lossy() });
-    let marker = json!({ "severity": 8, "message": "bad x", "startLineNumber": 1, "startColumn": 5, "endLineNumber": 1, "endColumn": 6 });
-    let marker = workbench.update_in(cx, |workbench, _, cx| {
-        workbench.change_many_markers("test", &json!([[uri, [marker]]]), cx);
-        workbench.diagnostics.service.read(crate::markers::ReadOptions::default()).remove(0)
-    });
-    workbench.update_in(cx, |workbench, _, cx| workbench.problems_marker_hovered(&marker, cx));
-    cx.executor().advance_clock(std::time::Duration::from_millis(300));
-    cx.run_until_parked();
-    let contexts = answer(&receiver, json!([edit_action("Fix", "f"), edit_action("Fix Two", "g")]), cx);
-    assert!(contexts.contains(&json!({ "only": "quickfix", "trigger": INVOKE })), "{contexts:?}");
-    workbench.update_in(cx, |workbench, window, cx| _ = workbench.execute_command("workbench.actions.view.problems", vec![], window, cx));
-    cx.run_until_parked();
-    cx.update(|window, cx| drop(window.draw(cx)));
-    let bounds = cx.debug_bounds("problems-marker-0").expect("the Problems marker row is drawn");
-    cx.simulate_mouse_down(bounds.center(), gpui::MouseButton::Right, gpui::Modifiers::none());
-    cx.simulate_mouse_up(bounds.center(), gpui::MouseButton::Right, gpui::Modifiers::none());
-    cx.run_until_parked();
-    let titles = |cx: &mut VisualTestContext| {
-        workbench.read_with(cx, |workbench, _| match &workbench.context_menu {
-            Some(menu) => menu.levels[0].actions.iter().map(|action| match action {
-                crate::menus::MenuAction::Command { title, .. } => title.clone(),
-                crate::menus::MenuAction::Submenu { title, .. } => title.clone(),
-                crate::menus::MenuAction::Separator => "---".into(),
-            }).collect::<Vec<_>>(),
-            None => Vec::new(),
-        })
-    };
-    assert_eq!(titles(cx), ["Fix", "Fix Two", "---", "Copy", "Copy Message"]);
-    workbench.update_in(cx, |workbench, window, cx| _ = workbench.execute_command("problems.quickFix.0", vec![], window, cx));
-    cx.run_until_parked();
-    for message in receiver.try_iter() {
-        if let Some(work) = message.files {
-            work.run(&mut files::disk::Disk);
-        }
-    }
-    cx.run_until_parked();
-    workbench.read_with(cx, |workbench, _| assert_eq!(workbench.editors.active().unwrap().document().lines[0], "flet x = y"));
-    workbench.update_in(cx, |workbench, window, cx| _ = workbench.execute_command("problems.quickFix.1", vec![], window, cx));
-    cx.run_until_parked();
-    for message in receiver.try_iter() {
-        if let Some(work) = message.files {
-            work.run(&mut files::disk::Disk);
-        }
-    }
-    cx.run_until_parked();
-    workbench.read_with(cx, |workbench, _| assert_eq!(workbench.editors.active().unwrap().document().lines[0], "gflet x = y"));
-}
-
-/// A diagnostics update drops the marker's cached quick fixes; selecting its command then warns that the fix is stale
-/// instead of silently doing nothing.
-#[gpui::test]
-fn a_stale_problems_quick_fix_warns_instead_of_doing_nothing(cx: &mut TestAppContext) {
-    let (workbench, cx, receiver) = open("let x = y\n", cx);
-    answer(&receiver, json!([]), cx);
-    let path = test_dir().join("a.ts");
-    let change_marker = |cx: &mut VisualTestContext| {
-        workbench.update_in(cx, |workbench, _, cx| {
-            let uri = json!({ "scheme": "file", "path": path.to_string_lossy() });
-            let marker = json!({ "severity": 8, "message": "bad x", "startLineNumber": 1, "startColumn": 5, "endLineNumber": 1, "endColumn": 6 });
-            workbench.change_many_markers("test", &json!([[uri, [marker]]]), cx);
-            workbench.diagnostics.service.read(crate::markers::ReadOptions::default()).remove(0)
-        })
-    };
-    let marker = change_marker(cx);
-    workbench.update_in(cx, |workbench, _, cx| workbench.problems_marker_hovered(&marker, cx));
-    cx.executor().advance_clock(std::time::Duration::from_millis(300));
-    cx.run_until_parked();
-    let contexts = answer(&receiver, json!([edit_action("Fix", "f")]), cx);
-    assert!(contexts.contains(&json!({ "only": "quickfix", "trigger": INVOKE })), "{contexts:?}");
-    workbench.update_in(cx, |workbench, window, cx| _ = workbench.execute_command("workbench.actions.view.problems", vec![], window, cx));
-    cx.run_until_parked();
-    cx.update(|window, cx| drop(window.draw(cx)));
-    let bounds = cx.debug_bounds("problems-marker-0").expect("the Problems marker row is drawn");
-    cx.simulate_mouse_down(bounds.center(), gpui::MouseButton::Right, gpui::Modifiers::none());
-    cx.simulate_mouse_up(bounds.center(), gpui::MouseButton::Right, gpui::Modifiers::none());
-    cx.run_until_parked();
-    change_marker(cx);
-    cx.run_until_parked();
-    workbench.update_in(cx, |workbench, window, cx| _ = workbench.execute_command("problems.quickFix.0", vec![], window, cx));
-    cx.run_until_parked();
-    workbench.read_with(cx, |workbench, _| {
-        assert_eq!(workbench.editors.active().unwrap().document().lines[0], "let x = y", "the stale fix applies nothing");
-        let messages: Vec<&str> = workbench.notifications.model.items.iter().map(|item| item.message.raw.as_str()).collect();
-        assert_eq!(messages, ["The quick fix is no longer available because the diagnostics changed."]);
-    });
 }
 
 /// markersTreeViewer.ts `getModel(waitForModel)`: a Problems row of a file without a model gets its fixes once the
