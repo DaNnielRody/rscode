@@ -144,7 +144,7 @@
 			"urlTaken": "Butikken «{0}» har denne URL-en."
 		},
 		"rscode/workbench/problems": {
-			"quickFixStale": "Hurtigreparasjonen er ikke lenger tilgjengelig fordi diagnostikken er endret."
+			"quickFixStale": "Hurtigløsningen er ikke lenger tilgjengelig fordi diagnostikken er endret."
 		},
 		"rscode/workbench/settingsImport": {
 			"command": "Importer fra VS Code (Stable eller Insiders), Cursor eller VSCodium...",
