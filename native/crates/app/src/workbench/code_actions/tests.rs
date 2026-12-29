@@ -329,6 +329,15 @@ fn the_problems_context_menu_lists_the_markers_quick_fixes_before_copy(cx: &mut 
     }
     cx.run_until_parked();
     workbench.read_with(cx, |workbench, _| assert_eq!(workbench.editors.active().unwrap().document().lines[0], "flet x = y"));
+    workbench.update_in(cx, |workbench, window, cx| _ = workbench.execute_command("problems.quickFix.1", vec![], window, cx));
+    cx.run_until_parked();
+    for message in receiver.try_iter() {
+        if let Some(work) = message.files {
+            work.run(&mut files::disk::Disk);
+        }
+    }
+    cx.run_until_parked();
+    workbench.read_with(cx, |workbench, _| assert_eq!(workbench.editors.active().unwrap().document().lines[0], "gflet x = y"));
 }
 
 /// markersTreeViewer.ts `getModel(waitForModel)`: a Problems row of a file without a model gets its fixes once the
