@@ -28,7 +28,7 @@ Visitors arrive from GitHub, Hacker News or a shared link, on a desktop or lapto
 
 ## Capabilities and Constraints
 
-- The latest release includes macOS, Linux and Windows on x64 and arm64. Windows offers a per-user installer and a portable zip. See `README.md` for packaging and system requirements.
+- The latest release includes macOS and Linux on x64 and arm64, and Windows on x64. Windows offers a per-user installer and a portable zip. See `README.md` for packaging and system requirements.
 - Extensions come from Open VSX; more VS Code galleries can be added as stores.
 - Left out on purpose: AI features, Microsoft services, telemetry, remote and tunnels.
 - 7806 of 7806 detected UI sites check the display language pack.
